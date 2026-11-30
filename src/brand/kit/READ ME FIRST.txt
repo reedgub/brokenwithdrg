@@ -1,0 +1,50 @@
+UNBROKEN with Dr. G — Brand kit
+================================
+
+Everybody breaks. Different sports. Same scars.
+The full guide (rules, specs, examples) is at www.unbrokenwithdrg.com/brand-kit
+
+WHAT'S IN HERE
+--------------
+01_Logo
+  UNBROKEN_Lockup_*    Primary logo: the wordmark with the WITH DR. G tag. Use this by default.
+  UNBROKEN_Icon_*      The UB monogram. Avatars, favicons, corner bugs, small spaces.
+  Bone = light logo for dark backgrounds and video. Ink = dark logo for light backgrounds.
+  .svg  vector, for motion graphics (After Effects, Premiere, Resolve) and web
+  .pdf  vector, for print and Illustrator/InDesign
+  .png  transparent background, 4000px (lockup) / 2048px (icon)
+  UNBROKEN_Slate_*     The lockup centred on a 3840x2160 frame, ready to drop on a timeline.
+
+02_Fonts  (Archivo, free under the SIL Open Font License, see OFL.txt)
+  ArchivoExtraCondensed-BlackItalic   DISPLAY: titles, names, thumbnail words. Always uppercase.
+  ArchivoSemiCondensed-BlackItalic    The WITH DR. G tag and buttons.
+  Archivo-SemiBold                    LABELS: small caps text, tracked out wide.
+  Archivo-Regular / Archivo-Italic    Body copy and captions.
+  Variable/                           The same family as variable fonts (width 62-125, weight 100-900).
+  These files cover Latin characters. For every language, download the full family:
+  https://fonts.google.com/specimen/Archivo
+
+03_Social
+  YouTube avatar (800), square avatars (2048), share card (1200x630).
+
+COLOURS
+-------
+INK      #0B0B0B   RGB 11 11 11      The black. Backgrounds, logo on light.
+BONE     #F1ECE3   RGB 241 236 227   The off-white. Type and logo on Ink.
+TAPE     #F7F5EF   RGB 247 245 239   Athletic-tape white. Only for the tape motif.
+MUTE     #9B968C   RGB 155 150 140   Secondary text on Ink.
+MUTE INK #5E5A53   RGB 94 90 83      Secondary text on Bone.
+REC      #FF2B1F   RGB 255 43 31     The recording light ONLY. Never type, never a fill.
+
+One colour at a time: Bone on Ink, or Ink on Bone. No other colours in show graphics.
+
+LOGO RULES
+----------
+- Use these files as they are. Never redraw, recolour the tag separately, stretch, rotate,
+  outline, add shadows or effects, or rebuild the break.
+- The fracture is one straight cut through all eight letters. Don't move it or add more.
+- Clear space: the height of the WITH DR. G tag, on every side.
+- Don't use any "BROKEN" artwork. The show is UNBROKEN.
+
+Questions: DM @unbrokenwithdrg on Instagram.
+© 2026 UNBROKEN with Dr. G. For production and partner use only. Not licensed for reuse.

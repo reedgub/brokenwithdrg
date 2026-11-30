@@ -25,3 +25,11 @@ Static landing page for the YouTube series, live at https://www.brokenwithdrg.co
 - The gate trims and lowercases what people type (phones capitalise the first letter), and the build does the same to `PARTNER_PASSWORD`, so passwords are effectively case-insensitive.
 - Never commit `src/partners.html` or put the password in the repo.
 - The partner page is the one exception to the red rule: it uses the deck's accent red (`--red`, `--red-hi`) for eyebrows, numbers, prices and the Founding Partners band, to match the partner deck. Logos stay unmodified.
+
+## Private brand kit (/brand-kit)
+
+- Same scheme as the partner page, with its own password: `BRANDKIT_PASSWORD=… python3 src/build.py`. Without the variable, the build skips it and leaves `public/brand-kit.html` and `public/brand-kit.bin` as they are.
+- `src/brandkit.html` (editable source) is gitignored; `src/brandkit.html.enc` is committed. `public/brand-kit.html` is the password page; `public/brand-kit.bin` is the encrypted zip of `src/brand/kit/` that the unlocked page decrypts for downloads.
+- The downloadable files live in `src/brand/kit/`. `python3 src/make_kit.py` re-renders `01_Logo` and `03_Social` from the master SVGs in `src/brand/` (needs rsvg-convert and Pillow); `02_Fonts` is checked in (Archivo, OFL) and isn't touched by it. After changing the kit, rebuild with the password so the .bin is resealed.
+- Changing the password: build once with the new `BRANDKIT_PASSWORD` while `src/brandkit.html` exists, and commit `src/brandkit.html.enc`, `public/brand-kit.html` and `public/brand-kit.bin` together.
+- Never commit `src/brandkit.html` or put the password in the repo.

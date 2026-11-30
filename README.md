@@ -77,6 +77,17 @@ python3 src/build.py && python3 -m http.server 8000 --directory public
 # then open http://localhost:8000
 ```
 
+## Private pages
+
+Two pages are password-protected. The repo is public, so both are committed only in encrypted form and unlock in the browser (AES-256-GCM, key from the password via PBKDF2):
+
+| Page | What | Build with |
+|---|---|---|
+| `/partners` | Season One partner deck | `PARTNER_PASSWORD=… python3 src/build.py` |
+| `/brand-kit` | Brand kit for crew and partners: logo files, fonts, colours, on-screen graphics, packaging, sound and sponsor rules, with a "download everything" zip | `BRANDKIT_PASSWORD=… python3 src/build.py` |
+
+The kit's files are in `src/brand/kit/`; `python3 src/make_kit.py` re-renders the logo and social files from the master SVGs. See CLAUDE.md for the details.
+
 ## Repository layout
 
 ```
@@ -88,7 +99,9 @@ python3 src/build.py && python3 -m http.server 8000 --directory public
 ├── src/
 │   ├── template.html        The page: markup, styles, script. Edit this.
 │   ├── build.py             Inlines the logo, adds the <head> metadata, writes public/
-│   └── brand/               Logo SVGs and icons from the brand kit
+│   ├── sealed.py            Encryption for the private pages
+│   ├── make_kit.py          Renders the downloadable brand-kit files
+│   └── brand/               Logo SVGs and icons from the brand kit; kit/ is the download pack
 ├── docs/                    README images (not deployed)
 └── vercel.json              Serves public/ with clean URLs
 ```

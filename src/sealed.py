@@ -32,9 +32,44 @@ def unseal(blob, password):
     return AESGCM(_key(password, d('salt'), blob['iter'])).decrypt(d('iv'), d('ct'), None).decode()
 
 
-def gate_page(blob):
-    """A self-contained page: password form, then decrypt and swap in the deck."""
-    return GATE.replace('/*BLOB*/null', json.dumps(blob, separators=(',', ':')))
+def seal_bytes(data, password):
+    """Encrypt a binary file with the same scheme. Returns (header, ciphertext)."""
+    salt, iv = os.urandom(16), os.urandom(12)
+    ct = AESGCM(_key(password, salt)).encrypt(iv, data, None)
+    return {'v': 1, 'iter': ITERATIONS, 'salt': b64(salt), 'iv': b64(iv)}, ct
+
+
+# Wording for each private page's password screen. The partner page keeps the original text.
+GATES = {
+    'partners': {
+        'title': 'Partners · UNBROKEN with Dr. G',
+        'eyebrow': 'Partners · Private',
+        'intro': 'The Season One partner deck. Enter the password you were given.',
+        'button': 'Open the deck',
+        'key': 'bwdg-partner-pw',
+    },
+    'brandkit': {
+        'title': 'Brand kit · UNBROKEN with Dr. G',
+        'eyebrow': 'Brand kit · Private',
+        'intro': 'Logos, fonts and production rules for the crew and partners. Enter the password you were given.',
+        'button': 'Open the kit',
+        'key': 'bwdg-brandkit-pw',
+    },
+}
+
+
+def gate_page(blob, page='partners'):
+    """A self-contained page: password form, then decrypt and swap in the private page."""
+    g = GATES[page]
+    html = GATE
+    for k, v in (('<title>Partners · UNBROKEN with Dr. G</title>', '<title>%s</title>' % g['title']),
+                 ('<p class="label">Partners · Private</p>', '<p class="label">%s</p>' % g['eyebrow']),
+                 ('<p>The Season One partner deck. Enter the password you were given.</p>', '<p>%s</p>' % g['intro']),
+                 ('>Open the deck</button>', '>%s</button>' % g['button']),
+                 ("KEY = 'bwdg-partner-pw'", "KEY = '%s'" % g['key'])):
+        assert k in html, k
+        html = html.replace(k, v)
+    return html.replace('/*BLOB*/null', json.dumps(blob, separators=(',', ':')))
 
 
 GATE = r'''<!doctype html>
@@ -91,6 +126,7 @@ a{color:var(--bone)}
   }
   function show(html, pw) {
     try { localStorage.setItem(KEY, pw); } catch (e) {}
+    window.__bkpw = pw;
     document.open(); document.write(html); document.close();
   }
   var f = document.getElementById('f'), input = document.getElementById('pw'),

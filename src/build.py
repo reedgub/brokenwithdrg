@@ -72,9 +72,66 @@ def build_partners():
     open(os.path.join(OUT, 'partners.html'), 'w').write(gate_page(seal(doc, password)))
     print('built public/partners.html (encrypted)')
 
+def _zip(root, prefix=''):
+    """A stored (uncompressed) zip of root, plus where each file's bytes sit inside it."""
+    import io, zipfile
+    buf, names = io.BytesIO(), []
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_STORED) as z:
+        for d, _, fs in sorted(os.walk(root)):
+            for f in sorted(fs):
+                if f.startswith('.'):
+                    continue
+                full = os.path.join(d, f)
+                rel = os.path.relpath(full, root).replace(os.sep, '/')
+                z.write(full, prefix + rel)
+                names.append(rel)
+    data = buf.getvalue()
+    offsets = {}
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for rel in names:
+            info = z.getinfo(prefix + rel)
+            # local header: 30 bytes + name + extra field, then the stored file bytes
+            n, e = int.from_bytes(data[info.header_offset + 26:info.header_offset + 28], 'little'), int.from_bytes(data[info.header_offset + 28:info.header_offset + 30], 'little')
+            start = info.header_offset + 30 + n + e
+            assert data[start:start + info.file_size] == open(os.path.join(root, rel), 'rb').read()
+            offsets[rel] = [start, info.file_size]
+    return data, offsets
+
+
+def build_brandkit():
+    """The private brand kit (/brand-kit): an encrypted page plus an encrypted bundle of the files
+    in src/brand/kit/ (see src/make_kit.py). Same scheme and source handling as the partner page."""
+    from sealed import seal, unseal, seal_bytes, gate_page
+    password = (os.environ.get('BRANDKIT_PASSWORD') or '').strip().lower()
+    plain, sealed_src = os.path.join(SRC, 'brandkit.html'), os.path.join(SRC, 'brandkit.html.enc')
+    if not password:
+        print('skipped public/brand-kit.html (set BRANDKIT_PASSWORD to build the private brand kit)')
+        return
+    if os.path.exists(plain):
+        source = open(plain).read()
+        open(sealed_src, 'w').write(json.dumps(seal(source, password)) + '\n')
+        print('sealed src/brandkit.html.enc')
+    else:
+        source = unseal(json.load(open(sealed_src)), password)
+
+    kit_dir = os.path.join(SRC, 'brand', 'kit')
+    kit, offsets = _zip(kit_dir, 'UNBROKEN_Brand_Kit/')
+    fonts, _ = _zip(os.path.join(kit_dir, '02_Fonts'), 'UNBROKEN_Fonts/')
+    files = {k: v for k, v in offsets.items()}
+    files['UNBROKEN_Fonts.zip'] = [len(kit), len(fonts)]
+    header, ct = seal_bytes(kit + fonts, password)
+    open(os.path.join(OUT, 'brand-kit.bin'), 'wb').write(ct)
+    meta = dict(header, url='/brand-kit.bin', name='UNBROKEN_Brand_Kit.zip', zip=[0, len(kit)], files=files)
+    size = '%.1f MB' % (len(kit) / 1e6)
+    source = source.replace('/*KIT*/null', json.dumps(meta, separators=(',', ':'))).replace('{{KIT_SIZE}}', size)
+    doc = build('brandkit.html', None, head_extra('https://www.unbrokenwithdrg.com/brand-kit', '', '', private=True), source)
+    open(os.path.join(OUT, 'brand-kit.html'), 'w').write(gate_page(seal(doc, password), 'brandkit'))
+    print('built public/brand-kit.html + brand-kit.bin (encrypted, %s kit)' % size)
+
 os.makedirs(OUT, exist_ok=True)
 build('template.html', 'index.html', head_extra('https://www.brokenwithdrg.com/', 'UNBROKEN with Dr. G',
       'Everybody breaks. Different sports. Same scars. A YouTube series, coming soon.'))
 build_partners()
+build_brandkit()
 for f in ['favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'og-image_1200x630.png']:
     shutil.copy(os.path.join(SRC, 'brand', f), OUT)

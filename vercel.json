@@ -14,6 +14,32 @@
           "value": "private, no-store"
         }
       ]
+    },
+    {
+      "source": "/brand-kit",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/brand-kit.bin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -26,6 +52,16 @@
       "source": "/sponsors.html",
       "destination": "/partners",
       "permanent": true
+    },
+    {
+      "source": "/brand",
+      "destination": "/brand-kit",
+      "permanent": false
+    },
+    {
+      "source": "/brandkit",
+      "destination": "/brand-kit",
+      "permanent": false
     }
   ]
 }
