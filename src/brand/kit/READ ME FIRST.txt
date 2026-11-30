@@ -13,7 +13,7 @@ WHAT'S IN HERE
   .svg  vector, for motion graphics (After Effects, Premiere, Resolve) and web
   .pdf  vector, for print and Illustrator/InDesign
   .png  transparent background, 4000px (lockup) / 2048px (icon)
-  UNBROKEN_Slate_*     The lockup centred on a 3840x2160 frame, ready to drop on a timeline.
+  UNBROKEN_Slate_*     The lockup centered on a 3840x2160 frame, ready to drop on a timeline.
 
 02_Fonts  (Archivo, free under the SIL Open Font License, see OFL.txt)
   ArchivoExtraCondensed-BlackItalic   DISPLAY: titles, names, thumbnail words. Always uppercase.
@@ -27,7 +27,7 @@ WHAT'S IN HERE
 03_Social
   YouTube avatar (800), square avatars (2048), share card (1200x630).
 
-COLOURS
+COLORS
 -------
 INK      #0B0B0B   RGB 11 11 11      The black. Backgrounds, logo on light.
 BONE     #F1ECE3   RGB 241 236 227   The off-white. Type and logo on Ink.
@@ -36,11 +36,11 @@ MUTE     #9B968C   RGB 155 150 140   Secondary text on Ink.
 MUTE INK #5E5A53   RGB 94 90 83      Secondary text on Bone.
 REC      #FF2B1F   RGB 255 43 31     The recording light ONLY. Never type, never a fill.
 
-One colour at a time: Bone on Ink, or Ink on Bone. No other colours in show graphics.
+One color at a time: Bone on Ink, or Ink on Bone. No other colors in show graphics.
 
 LOGO RULES
 ----------
-- Use these files as they are. Never redraw, recolour the tag separately, stretch, rotate,
+- Use these files as they are. Never redraw, recolor the tag separately, stretch, rotate,
   outline, add shadows or effects, or rebuild the break.
 - The fracture is one straight cut through all eight letters. Don't move it or add more.
 - Clear space: the height of the WITH DR. G tag, on every side.
