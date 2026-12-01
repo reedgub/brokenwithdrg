@@ -198,6 +198,11 @@ a{color:var(--bone)}
       .catch(function () { go.disabled = false; msg.textContent = 'That’s not it. Try again.'; input.select(); });
   });
   var saved = null;
+  // /partners?lock (or any private page with ?lock) forgets the saved password on this device
+  if (/[?&]lock\b/.test(location.search)) {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
   try { saved = localStorage.getItem(KEY); } catch (e) {}
   if (saved) {
     msg.textContent = 'Opening…';
