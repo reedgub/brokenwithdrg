@@ -47,6 +47,7 @@ GATES = {
         'intro': 'The Season One partner deck. Enter the password you were given.',
         'button': 'Open the deck',
         'key': 'bwdg-partner-pw',
+        'contact': True,
     },
     'brandkit': {
         'title': 'Brand kit · UNBROKEN with Dr. G',
@@ -69,7 +70,58 @@ def gate_page(blob, page='partners'):
                  ("KEY = 'bwdg-partner-pw'", "KEY = '%s'" % g['key'])):
         assert k in html, k
         html = html.replace(k, v)
+    if g.get('contact'):
+        old = '<p class="label">No password? <a href="https://ig.me/m/unbrokenwithdrg">DM @unbrokenwithdrg</a></p>'
+        assert old in html
+        html = html.replace(old, CONTACT)
     return html.replace('/*BLOB*/null', json.dumps(blob, separators=(',', ':')))
+
+
+def blob_from(page_html):
+    """The encrypted payload of an already-built gate page, so its wording can be rebuilt without the password."""
+    import re
+    m = re.search(r'var BLOB = (\{"v":1,.*?\}), KEY', page_html)
+    return json.loads(m.group(1)) if m else None
+
+CONTACT = r'''<section class="contact" aria-labelledby="ct-h">
+<p class="label" id="ct-h">No password yet?</p>
+<p>Tell us about your brand and we'll get back to you with the deck.</p>
+<form id="cf" novalidate>
+<label class="label" for="cf-name">Name</label>
+<input id="cf-name" name="name" autocomplete="name" maxlength="120" required>
+<label class="label" for="cf-company">Company or brand</label>
+<input id="cf-company" name="company" autocomplete="organization" maxlength="160">
+<label class="label" for="cf-email">Email</label>
+<input id="cf-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="200" required>
+<label class="label" for="cf-msg">Message</label>
+<textarea id="cf-msg" name="message" rows="4" maxlength="4000" required placeholder="What you have in mind: category, timing, budget, anything."></textarea>
+<div class="hp" aria-hidden="true"><label for="cf-web">Website</label><input id="cf-web" name="website" tabindex="-1" autocomplete="off"></div>
+<p class="msg" id="cf-status" role="status"></p>
+<button type="submit" id="cf-go">Send</button>
+</form>
+<p class="label">Or <a href="https://ig.me/m/unbrokenwithdrg">DM @unbrokenwithdrg</a></p>
+</section>
+<script>
+(function () {
+  var f = document.getElementById('cf'); if (!f) return;
+  var t = Date.now(), go = document.getElementById('cf-go'), st = document.getElementById('cf-status');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (n) { return (f.elements[n].value || '').trim(); };
+    if (!v('name') || !v('message') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) {
+      st.textContent = 'Please add your name, a valid email and a message.';
+      (!v('name') ? f.elements.name : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')) ? f.elements.email : f.elements.message).focus();
+      return;
+    }
+    go.disabled = true; st.textContent = 'Sending…';
+    fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: v('name'), company: v('company'), email: v('email'), message: v('message'), website: v('website'), t: t }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(); }); })
+      .then(function () { f.reset(); f.hidden = true; st.textContent = ''; var done = document.createElement('p'); done.className = 'msg'; done.setAttribute('role', 'status'); done.textContent = "Thanks. We'll be in touch soon."; f.parentNode.insertBefore(done, f); })
+      .catch(function () { go.disabled = false; st.textContent = "That didn't send. Try again, or DM us on Instagram."; });
+  });
+})();
+</script>'''
 
 
 GATE = r'''<!doctype html>
@@ -91,6 +143,14 @@ p{margin:0;line-height:1.55}
 form{display:grid;gap:12px;margin-top:6px}
 input{font:inherit;font-size:1.05rem;color:var(--bone);background:transparent;border:0;border-bottom:2px solid var(--bone);padding:12px 2px;border-radius:0}
 input:focus{outline:none;box-shadow:0 2px 0 var(--bone)}
+textarea{font:inherit;font-size:1.05rem;line-height:1.45;color:var(--bone);background:transparent;border:2px solid var(--bone);padding:10px 12px;border-radius:0;resize:vertical;min-height:7.5em}
+textarea::placeholder{color:var(--mute)}
+textarea:focus{outline:none;box-shadow:0 0 0 1px var(--bone)}
+.contact{display:grid;gap:14px;border-top:1px solid #2B2925;padding-top:26px;margin-top:6px}
+.contact form{gap:10px}
+.contact form .label{margin-top:8px}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
 button{justify-self:start;font-family:inherit;font-style:italic;font-weight:900;font-stretch:75%;text-transform:uppercase;letter-spacing:.02em;font-size:1.05rem;line-height:1;padding:.75em 1.5em;background:var(--bone);color:var(--ink);border:0;cursor:pointer;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
 button[disabled]{opacity:.6;cursor:progress}
 :focus-visible{outline:2px solid var(--bone);outline-offset:3px}

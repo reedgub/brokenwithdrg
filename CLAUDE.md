@@ -24,6 +24,8 @@ Static landing page for the YouTube series, live at https://www.brokenwithdrg.co
 - Changing the password: build once with the new `PARTNER_PASSWORD` while `src/partners.html` exists, and commit both encrypted files.
 - The gate trims and lowercases what people type (phones capitalise the first letter), and the build does the same to `PARTNER_PASSWORD`, so passwords are effectively case-insensitive.
 - Never commit `src/partners.html` or put the password in the repo.
+- The password screen also has a partner contact form (`CONTACT` in `src/sealed.py`). It posts to `api/contact.js`, a Vercel function that drops bots (hidden `website` field, sends under 3s after load) and relays the message through FormSubmit to reedgubernick@gmail.com (a `CONTACT_EMAIL` env var in Vercel overrides it). FormSubmit is activated once per address from a link in that inbox.
+- The password screen can be rebuilt without the password: with no `PARTNER_PASSWORD`, the build keeps the existing encrypted deck from `public/partners.html` and regenerates only the screen around it. Same for the brand kit.
 - The partner page is the one exception to the red rule: it uses the deck's accent red (`--red`, `--red-hi`) for eyebrows, numbers, prices and the Founding Partners band, to match the partner deck. Logos stay unmodified.
 
 ## Private brand kit (/brand-kit)

@@ -53,6 +53,19 @@ def build(template, out, extra, source=None):
     return doc
 
 
+def rewrap(name, page, var):
+    """No password: keep the encrypted content as it is, rebuild only the password screen around it
+    (so changes to the screen in sealed.py still ship)."""
+    from sealed import gate_page, blob_from
+    path = os.path.join(OUT, name)
+    blob = blob_from(open(path).read()) if os.path.exists(path) else None
+    if not blob:
+        print('skipped public/%s (set %s to build it)' % (name, var))
+        return
+    open(path, 'w').write(gate_page(blob, page))
+    print('rebuilt the password screen of public/%s (content unchanged; set %s to rebuild the content)' % (name, var))
+
+
 def build_partners():
     """The partner deck is private and the repo is public: see src/sealed.py."""
     from sealed import seal, unseal, gate_page
@@ -60,7 +73,7 @@ def build_partners():
     password = (os.environ.get('PARTNER_PASSWORD') or '').strip().lower()
     plain, sealed_src = os.path.join(SRC, 'partners.html'), os.path.join(SRC, 'partners.html.enc')
     if not password:
-        print('skipped public/partners.html (set PARTNER_PASSWORD to build the private partner page)')
+        rewrap('partners.html', 'partners', 'PARTNER_PASSWORD')
         return
     if os.path.exists(plain):
         source = open(plain).read()
@@ -105,7 +118,7 @@ def build_brandkit():
     password = (os.environ.get('BRANDKIT_PASSWORD') or '').strip().lower()
     plain, sealed_src = os.path.join(SRC, 'brandkit.html'), os.path.join(SRC, 'brandkit.html.enc')
     if not password:
-        print('skipped public/brand-kit.html (set BRANDKIT_PASSWORD to build the private brand kit)')
+        rewrap('brand-kit.html', 'brandkit', 'BRANDKIT_PASSWORD')
         return
     if os.path.exists(plain):
         source = open(plain).read()
