@@ -249,6 +249,10 @@ section { position: relative; }
 .charts.read .hx .line { background-size: 100% 38%; }
 .chart footer { display: flex; justify-content: space-between; gap: 12px; border-top: 1px dashed rgba(11,11,11,.25); padding-top: 10px; color: var(--mute-ink); }
 
+/* Dr. G: his own chart, the one that isn't an example */
+.doctor .charts { grid-template-columns: 1fr; max-width: 560px; }
+.doctor .chart .fields { gap: 10px 18px; align-items: baseline; }
+.doctor .intake-copy p + p { margin-top: -6px; }
 /* Why this exists */
 .why .lead { font-size: var(--step-4); margin-top: clamp(24px, 3vw, 36px); }
 .why .body {
@@ -432,6 +436,44 @@ section { position: relative; }
       <div class="closer-foot">
         <span class="label">Dr. G</span>
         <span class="label mute">Their answers, coming soon to YouTube</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DR. G -->
+  <section class="band on-bone doctor" id="dr-g" aria-labelledby="drg-title">
+    <div class="wrap intake-grid">
+      <div class="intake-copy">
+        <div class="sec-head">
+          <span class="label">Who's asking</span>
+          <h2 id="drg-title" class="display">Meet Dr. G.</h2>
+        </div>
+        <p class="quote">Dr. H. Rey Gubernick has been treating patients for over 30 years.</p>
+        <p>His practice grew up inside action sports, and that niche, paired with a lifelong passion for healing, led him to found Range Sports Therapy in 2023.</p>
+        <p>The athletes at his table aren't strangers. His hands have been on them, he knows their history, and that's why they talk.</p>
+      </div>
+      <div class="charts">
+        <article class="chart" aria-label="Dr. G's chart">
+          <header><span class="label">Chart · The doctor</span><svg aria-hidden="true"><use href="#b-icon"></use></svg></header>
+          <div class="fields label">
+            <span class="k">Name</span><span>Dr. H. Rey Gubernick</span>
+            <span class="k">Known as</span><span>Dr. G</span>
+            <span class="k">Trained</span><span>Los Angeles College of Chiropractic, 1989</span>
+            <span class="k">Practice</span><span>Range Sports Therapy, est. 2023</span>
+            <span class="k">Treating</span><span>30+ years</span>
+          </div>
+          <div class="hx">
+            <span class="label mute">Methods</span>
+            <ul>
+              <li class="line">Manual therapy.</li>
+              <li class="line">Diversified technique.</li>
+              <li class="line">PEMF.</li>
+              <li class="line">Acoustic sound wave.</li>
+              <li class="line">Neuromuscular re-education.</li>
+            </ul>
+          </div>
+          <footer class="label"><span>The host</span><span>Not an example</span></footer>
+        </article>
       </div>
     </div>
   </section>
@@ -634,10 +676,12 @@ section { position: relative; }
   // Intake charts: highlight each line when the charts come into view
   const charts = $("#charts");
   charts.querySelectorAll(".line").forEach((l, i) => l.style.transitionDelay = `${(i % 4) * 0.28 + (i >= 4 ? 0.14 : 0)}s`);
+  const drg = document.querySelector(".doctor .charts");
+  drg.querySelectorAll(".line").forEach((l, i) => l.style.transitionDelay = `${i * 0.22}s`);
   if ("IntersectionObserver" in window && !reduced) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { charts.classList.add("read"); io.disconnect(); } }), { threshold: 0.4 });
-    io.observe(charts);
-  } else charts.classList.add("read");
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("read"); io.unobserve(e.target); } }), { threshold: 0.4 });
+    io.observe(charts); io.observe(drg);
+  } else { charts.classList.add("read"); drg.classList.add("read"); }
 
   // Disciplines marquee
   const sports = ["Moto", "Skate", "Surf", "Big wave", "Snow", "Freeride", "MMA", "BMX"];
