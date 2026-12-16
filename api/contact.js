@@ -8,7 +8,7 @@
 const LIMITS = { name: 120, company: 160, email: 200, message: 4000 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SITE = 'https://www.unbrokenwithdrg.com';
-const INBOX = 'reedgubernick@gmail.com';
+const INBOX = 'reed@unbrokenwithdrg.com';
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
